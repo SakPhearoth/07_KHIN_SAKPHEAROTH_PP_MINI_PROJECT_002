@@ -2,13 +2,28 @@
 
 import { Button } from "@heroui/react";
 import { useForm } from "react-hook-form";
+import { registerService } from "@/service/auth.service";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import * as z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function RegisterFormComponent() {
+  const router = useRouter();
+
+  const registerSchema = z.object({
+    name: z.string().min(2, "Name is required"),
+    email: z.string().email("Invalid email"),
+    password: z.string().min(6, "Password must be atleast 6 characters"),
+    birthdate: z.string().min(1, "Birthdate required"),
+  });
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -17,8 +32,22 @@ export default function RegisterFormComponent() {
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
+  const onSubmit = async (data) => {
+    const res = await registerService({
+      firstName: data.name,
+      lastName: "user",
+      email: data.email,
+      password: data.password,
+      birthDate: data.birthdate,
+    });
+
+    if (!res) {
+      toast.error("Register failed");
+      return;
+    }
+
+    toast.success("Register Success");
+    router.push("/login");
   };
 
   return (
@@ -27,7 +56,6 @@ export default function RegisterFormComponent() {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
-      {/* Name */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Full name
@@ -35,23 +63,21 @@ export default function RegisterFormComponent() {
         <input
           type="text"
           {...register("name")}
-          placeholder="Jane Doe"
-          className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none ring-lime-400/20 focus:border-lime-400 focus:ring-2"
+          className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3"
         />
+        {errors.name && <p>{errors.name.message}</p>}
       </div>
 
-      {/* Email */}
       <div>
         <label className="block text-sm font-medium text-gray-700">Email</label>
         <input
           type="email"
           {...register("email")}
-          placeholder="you@example.com"
-          className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none ring-lime-400/20 focus:border-lime-400 focus:ring-2"
+          className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3"
         />
+        {errors.email && <p>{errors.email.message}</p>}
       </div>
 
-      {/* Password */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Password
@@ -59,12 +85,11 @@ export default function RegisterFormComponent() {
         <input
           type="password"
           {...register("password")}
-          placeholder="••••••••"
-          className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none ring-lime-400/20 focus:border-lime-400 focus:ring-2"
+          className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3"
         />
+        {errors.password && <p>{errors.password.message}</p>}
       </div>
 
-      {/* Birthdate */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Birthdate
@@ -72,15 +97,12 @@ export default function RegisterFormComponent() {
         <input
           type="date"
           {...register("birthdate")}
-          className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none ring-lime-400/20 focus:border-lime-400 focus:ring-2"
+          className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3"
         />
+        {errors.birthdate && <p>{errors.birthdate.message}</p>}
       </div>
 
-      <Button
-        type="submit"
-        variant="solid"
-        className="w-full rounded-full bg-lime-400 py-3.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-lime-300"
-      >
+      <Button type="submit" className="w-full bg-lime-400">
         Create account
       </Button>
     </form>

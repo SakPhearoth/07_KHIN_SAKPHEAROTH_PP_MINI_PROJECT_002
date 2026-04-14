@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@heroui/react";
-// import { useCart } from "@/store/cartStore";
+import { useCart } from "@/store/cartStore";
+import { useSession } from "next-auth/react";
+import { div } from "framer-motion/client";
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem,
+} from "@heroui/react";
+import { signOut } from "next-auth/react";
 
 const centerLinks = [
   { href: "/", label: "Home" },
@@ -35,7 +44,8 @@ function CartBagIcon({ className }) {
 
 function linkActive(pathname, label) {
   if (label === "Home") return pathname === "/";
-  if (label === "Shop") return pathname === "/products" || pathname.startsWith("/products/");
+  if (label === "Shop")
+    return pathname === "/products" || pathname.startsWith("/products/");
   if (label === "Categories") return pathname === "/categories";
   if (label === "Orders") return pathname === "/orders";
   if (label === "Manage Products") return pathname === "/manage-products";
@@ -57,15 +67,21 @@ function authLinkClass(pathname, path, filled = false) {
 export default function NavbarComponent() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-//   const { totalQuantity } = useCart();
+  //   const { totalQuantity } = useCart();
 
-//   const cartLabel =
-//     totalQuantity > 0 ? `Shopping cart, ${totalQuantity} items` : "Shopping cart";
+  //   const cartLabel =
+  //     totalQuantity > 0 ? `Shopping cart, ${totalQuantity} items` : "Shopping cart";
+
+  const { data: session, status } = useSession();
 
   const linkClass = (active) =>
     `relative flex items-center rounded-full px-3 py-2 text-sm font-medium transition ${
       active ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
     }`;
+
+  const { items } = useCart();
+
+  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200/80 bg-white/60 backdrop-blur-md">
@@ -84,8 +100,12 @@ export default function NavbarComponent() {
           {centerLinks.map(({ href, label, badge }) => {
             const active = linkActive(pathname, label);
             return (
-              <Link key={href + label} href={href} className={linkClass(active)}>
-              {/* <Link key={href + label} href={href}> */}
+              <Link
+                key={href + label}
+                href={href}
+                className={linkClass(active)}
+              >
+                {/* <Link key={href + label} href={href}> */}
                 {badge && (
                   <span className="absolute -top-2 z-20 left-1/2 -translate-x-1/2 rounded-full bg-lime-400 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-gray-900">
                     {badge}
@@ -101,12 +121,40 @@ export default function NavbarComponent() {
 
         <div className="z-10 flex items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-2 sm:flex">
-            <Link href="/login" className={authLinkClass(pathname, "/login", false)}>
-              Log in
-            </Link>
-            <Link href="/register" className={authLinkClass(pathname, "/register", true)}>
-              Register
-            </Link>
+            {status === "loading" ? null : session?.user ? (
+              <Dropdown>
+                <DropdownTrigger>
+                  <button className="flex h-10 w-10 items-center justify-center rounded-full bg-transparent font-semibold text-gray-900">
+                    {session.user.email?.charAt(0).toUpperCase() || "U"}
+                  </button>
+                </DropdownTrigger>
+
+                <DropdownMenu aria-label="User menu">
+                  <DropdownItem
+                    key="logout"
+                    color="danger"
+                    onPress={() => signOut({ callbackUrl: "/login" })}
+                  >
+                    Logout
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={authLinkClass(pathname, "/login", false)}
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  className={authLinkClass(pathname, "/register", true)}
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
           <Link
             href="/cart"
@@ -119,14 +167,13 @@ export default function NavbarComponent() {
             }`}
           >
             <CartBagIcon className="size-5" />
-            {/* <span
-              className={`absolute -right-0.5 -top-0.5 flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-teal-900 px-1 text-[10px] font-semibold leading-none text-lime-300 tabular-nums transition-opacity ${
-                totalQuantity > 0 ? "opacity-100" : "pointer-events-none opacity-0"
+            <span
+              className={`absolute -right-0.5 -top-0.5 flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-teal-900 px-1 text-[10px] font-semibold text-lime-300 ${
+                totalQuantity > 0 ? "opacity-100" : "opacity-0"
               }`}
-              aria-hidden
             >
               {totalQuantity > 99 ? "99+" : totalQuantity}
-            </span> */}
+            </span>
           </Link>
 
           <Button
@@ -144,7 +191,10 @@ export default function NavbarComponent() {
       </div>
 
       {open && (
-        <div id="mobile-nav" className="border-t border-gray-100 bg-white py-3 md:hidden">
+        <div
+          id="mobile-nav"
+          className="border-t border-gray-100 bg-white py-3 md:hidden"
+        >
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-1">
             {centerLinks.map(({ href, label }) => (
               <Link
