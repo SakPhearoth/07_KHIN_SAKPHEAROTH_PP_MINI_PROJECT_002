@@ -51,7 +51,7 @@ export default function LoginFormComponent() {
 
     toast.success(
       <div>
-        <p className="font-semibold">Login Success</p>
+        <p className="font-semibold text-sm">Login Success</p>
         <p className="text-sm text-gray-400">
           Your order products are ready. You have 0 items in your cart.
         </p>

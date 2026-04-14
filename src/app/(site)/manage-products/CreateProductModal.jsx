@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useProductStore } from "@/store/productStore";
 import { createProductService } from "@/service/product.service";
 import toast from "react-hot-toast";
+import { useSession } from "next-auth/react";
 
 const COLORS = ["green", "gray", "red", "blue", "white"];
 const SIZES = ["s", "m", "l", "xl", "xxl", "xxxl"];
 
 export default function CreateProductModal({ open, setOpen }) {
-  const { addProduct } = useProductStore();
+  const { data: session } = useSession();
+  //   const { addProduct } = useProductStore();
 
   const [form, setForm] = useState({
     productName: "",
@@ -21,7 +23,7 @@ export default function CreateProductModal({ open, setOpen }) {
     description: "",
   });
 
-  if (!open) return null;
+  //   if (!open) return null;
 
   const toggleValue = (field, value) => {
     setForm((prev) => {
@@ -36,17 +38,26 @@ export default function CreateProductModal({ open, setOpen }) {
   };
 
   const handleSubmit = async () => {
+    console.log("SESSION:", session);
+    console.log("TOKEN:", session?.user?.token);
+    if (!form.productName || !form.price || !form.category) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
     const payload = {
-      name: form.productName,
+      name: form.productName.trim(),
       price: Number(form.price),
-      imageUrl: form.imageUrl,
-      description: form.description,
-      colors: form.colors,
-      sizes: form.sizes,
-      categoryId: form.category, 
+      imageUrl: form.imageUrl || "",
+      description: form.description || "",
+      colors: form.colors.length > 0 ? form.colors : [],
+      sizes: form.sizes.length > 0 ? form.sizes : [],
+      categoryId: form.category,
     };
 
-    const res = await createProductService(payload);
+    console.log("PAYLOAD:", payload);
+
+    const res = await createProductService(payload, session?.user?.token);
 
     if (!res) {
       toast.error("Create failed");
@@ -56,12 +67,15 @@ export default function CreateProductModal({ open, setOpen }) {
     toast.success("Product created");
 
     setOpen(false);
-
     window.location.reload();
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+    <div
+      className={`fixed inset-0 z-[9999] flex items-center justify-center ${
+        open ? "bg-black/30" : "hidden"
+      }`}
+    >
       <div className="bg-white w-[600px] rounded-2xl p-6 space-y-5">
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -102,6 +116,7 @@ export default function CreateProductModal({ open, setOpen }) {
           <div className="flex flex-wrap gap-2">
             {COLORS.map((c) => (
               <button
+                type="button"
                 key={c}
                 onClick={() => toggleValue("colors", c)}
                 className={`px-3 py-1 rounded-full border ${
@@ -120,6 +135,7 @@ export default function CreateProductModal({ open, setOpen }) {
           <div className="flex flex-wrap gap-2">
             {SIZES.map((s) => (
               <button
+                type="button"
                 key={s}
                 onClick={() => toggleValue("sizes", s)}
                 className={`px-3 py-1 rounded-full border ${
@@ -143,6 +159,7 @@ export default function CreateProductModal({ open, setOpen }) {
         <div className="flex justify-end gap-3">
           <button onClick={() => setOpen(false)}>Cancel</button>
           <button
+            type="button"
             onClick={handleSubmit}
             className="bg-lime-400 px-5 py-2 rounded-full font-semibold"
           >

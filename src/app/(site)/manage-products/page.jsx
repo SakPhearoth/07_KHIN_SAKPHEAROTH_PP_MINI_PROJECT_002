@@ -1,19 +1,48 @@
 "use client";
 
-import { useState } from "react";
-import { useProductStore } from "@/store/productStore";
+import { useEffect, useState } from "react";
 import ProductCardComponent from "@/components/ProductCardComponent";
 import CreateProductModal from "./CreateProductModal";
+import { getAllProducts } from "@/service/product.service";
+import FilterSidebar from "@/components/shop/FilterSidebar";
+import { useSession } from "next-auth/react";
 
 export default function ManageProductsPage() {
-  const { products } = useProductStore();
+  const { data: session } = useSession(); // ✅ FIX
+
+  const [products, setProducts] = useState([]);
   const [open, setOpen] = useState(false);
   const [sort, setSort] = useState("asc");
+  const [price, setPrice] = useState(300);
+  const [checkedCats, setCheckedCats] = useState([]);
 
-  const sortedProducts = [...products].sort((a, b) =>
+  // ✅ FETCH PRODUCTS (CLEAN)
+  useEffect(() => {
+    if (!session?.user?.token) return;
+
+    const fetchProducts = async () => {
+      const data = await getAllProducts(session.user.token);
+      setProducts(data || []);
+    };
+
+    fetchProducts();
+  }, [session]);
+
+  // ✅ FILTER
+  const filteredProducts = products.filter((p) => {
+    const priceMatch = (p.price ?? 0) <= price;
+
+    const categoryMatch =
+      checkedCats.length === 0 || checkedCats.includes(p.categoryId);
+
+    return priceMatch && categoryMatch;
+  });
+
+  // ✅ SORT
+  const sortedProducts = [...filteredProducts].sort((a, b) =>
     sort === "asc"
-      ? a.productName.localeCompare(b.productName)
-      : b.productName.localeCompare(a.productName)
+      ? (a.productName || "").localeCompare(b.productName || "")
+      : (b.productName || "").localeCompare(a.productName || ""),
   );
 
   return (
@@ -23,13 +52,14 @@ export default function ManageProductsPage() {
         <div>
           <h1 className="text-3xl font-semibold">Manage Products</h1>
           <p className="text-gray-500 mt-1 text-sm">
-            Create, update, and delete products in this demo (local state only).
+            Create, update, and delete products.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <select
             className="rounded-full border px-4 py-2 text-sm"
+            value={sort}
             onChange={(e) => setSort(e.target.value)}
           >
             <option value="asc">Name (A-Z)</option>
@@ -45,18 +75,33 @@ export default function ManageProductsPage() {
         </div>
       </div>
 
-      {/* Card container */}
-      <div className="rounded-2xl border border-gray-200 p-6">
-        <h2 className="font-semibold mb-4">Products</h2>
+      {/* MAIN */}
+      <div className="flex gap-6">
+        {/* SIDEBAR */}
+        <FilterSidebar
+          price={price}
+          setPrice={setPrice}
+          checkedCats={checkedCats}
+          setCheckedCats={setCheckedCats}
+        />
 
-        <div className="grid grid-cols-3 gap-6">
-          {sortedProducts.map((product) => (
-            <ProductCardComponent
-              key={product.productId}
-              product={product}
-              isManage = {true}
-            />
-          ))}
+        {/* PRODUCTS */}
+        <div className="flex-1 rounded-2xl border border-gray-200 p-6">
+          <h2 className="font-semibold mb-4">Products</h2>
+
+          {sortedProducts.length === 0 ? (
+            <p className="text-gray-500 text-sm">No products found</p>
+          ) : (
+            <div className="grid grid-cols-3 gap-6">
+              {sortedProducts.map((product) => (
+                <ProductCardComponent
+                  key={product.productId}
+                  product={product}
+                  isManage={true}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ButtonComponent from "./ButtonComponent";
+import FooterProtectedLink from "./FooterProtectedLink";
 // import { auth } from "@/app/auth";
 
 export default async function FooterComponent() {
@@ -30,9 +31,7 @@ export default async function FooterComponent() {
               <p className="font-semibold text-gray-900">Shop</p>
               <ul className="mt-3 space-y-2 text-gray-500">
                 <li>
-                  <Link href="/products" className="hover:text-gray-900">
-                    All products
-                  </Link>
+                 <FooterProtectedLink/>
                 </li>
                 <li>
                   <Link href="/categories" className="hover:text-gray-900">

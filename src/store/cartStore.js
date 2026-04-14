@@ -6,30 +6,36 @@ export const useCart = create((set) => ({
   addToCart: (product) =>
     set((state) => {
       const existing = state.items.find(
-        (item) => item.productId === product.productId
+        (item) =>
+          item.productId === product.productId &&
+          item.selectedColor === product.selectedColor &&
+          item.selectedSize === product.selectedSize,
       );
 
       if (existing) {
         return {
           items: state.items.map((item) =>
-            item.productId === product.productId
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
+            item.productId === product.productId &&
+            item.selectedColor === product.selectedColor &&
+            item.selectedSize === product.selectedSize
+              ? {
+                  ...item,
+                  quantity: item.quantity + product.quantity,
+                }
+              : item,
           ),
         };
       }
 
       return {
-        items: [...state.items, { ...product, quantity: 1 }],
+        items: [...state.items, product],
       };
     }),
 
   increase: (id) =>
     set((state) => ({
       items: state.items.map((item) =>
-        item.productId === id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
+        item.productId === id ? { ...item, quantity: item.quantity + 1 } : item,
       ),
     })),
 
@@ -39,7 +45,7 @@ export const useCart = create((set) => ({
         .map((item) =>
           item.productId === id
             ? { ...item, quantity: item.quantity - 1 }
-            : item
+            : item,
         )
         .filter((item) => item.quantity > 0),
     })),

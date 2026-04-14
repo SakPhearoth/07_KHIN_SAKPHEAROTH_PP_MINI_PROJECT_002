@@ -44,26 +44,37 @@ export default function CartPage() {
           <div className="space-y-4">
             {items.map((item) => (
               <div
-                key={item.productId}
+                key={`${item.productId}-${item.selectedColor}-${item.selectedSize}`}
                 className="flex items-center justify-between rounded-2xl border p-4 shadow-sm"
               >
                 {/* LEFT */}
                 <div className="flex items-center gap-4">
                   <div className="relative h-16 w-16 rounded-lg bg-gray-100 overflow-hidden">
-                    {item.imageUrl && (
+                    {item.imageUrl ? (
                       <Image
-                        src={product.imageUrl}
-                        alt={product.productName}
+                        src={item.imageUrl}
+                        alt={item.productName}
                         fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                         className="object-cover"
                       />
+                    ) : (
+                      <div className="flex items-center justify-center h-full text-gray-400 text-xs">
+                        No image
+                      </div>
                     )}
                   </div>
 
                   <div>
-                    <p className="font-medium text-gray-900">{item.name}</p>
-                    <p className="text-medium text-gray-900 font-bold">
+                    <p className="font-medium text-gray-900">
+                      {item.productName}
+                    </p>
+
+                    {/* show variant */}
+                    <p className="text-xs text-gray-500">
+                      {item.selectedColor} • {item.selectedSize}
+                    </p>
+
+                    <p className="text-sm text-gray-900 font-semibold">
                       ${item.price} each
                     </p>
                   </div>
@@ -79,7 +90,9 @@ export default function CartPage() {
                     >
                       −
                     </button>
+
                     <span className="font-medium">{item.quantity}</span>
+
                     <button
                       onClick={() => increase(item.productId)}
                       className="text-gray-500"
@@ -93,6 +106,7 @@ export default function CartPage() {
                     <p className="font-semibold text-gray-900">
                       ${item.price * item.quantity}
                     </p>
+
                     <button
                       onClick={() => remove(item.productId)}
                       className="text-sm text-red-500"

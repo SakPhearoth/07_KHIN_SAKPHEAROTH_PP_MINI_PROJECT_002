@@ -4,6 +4,8 @@ export async function GET() {
   try {
     const session = await auth();
 
+    console.log("SESSION IN API:", session);
+
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_BASE_URL}/categories`,
       {
@@ -17,8 +19,11 @@ export async function GET() {
 
     const data = await res.json();
 
+    console.log("CATEGORIES API DATA:", data);
+
     return Response.json(data);
   } catch (error) {
+    console.log("API ERROR:", error);
     return Response.json(
       { message: "Failed to fetch categories" },
       { status: 500 }

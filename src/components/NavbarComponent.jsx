@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Button } from "@heroui/react";
 import { useCart } from "@/store/cartStore";
 import { useSession } from "next-auth/react";
-import { div } from "framer-motion/client";
 import {
   Dropdown,
   DropdownTrigger,
@@ -79,9 +78,11 @@ export default function NavbarComponent() {
       active ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
     }`;
 
-  const { items } = useCart();
+  const { items = [] } = useCart();
 
-  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalQuantity = Array.isArray(items)
+    ? items.reduce((sum, item) => sum + (Number(item?.quantity) || 0), 0)
+    : 0;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200/80 bg-white/60 backdrop-blur-md">
@@ -172,7 +173,7 @@ export default function NavbarComponent() {
                 totalQuantity > 0 ? "opacity-100" : "opacity-0"
               }`}
             >
-              {totalQuantity > 99 ? "99+" : totalQuantity}
+              {totalQuantity > 0 ? (totalQuantity > 99 ? "99+" : totalQuantity) : "0"}
             </span>
           </Link>
 

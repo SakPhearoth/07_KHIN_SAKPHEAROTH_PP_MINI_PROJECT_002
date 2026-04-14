@@ -12,12 +12,20 @@ export default function ButtonAddComponent({ product }) {
       isIconOnly
       aria-label="Add to cart"
       onPress={() => {
-        addToCart(product);
+        addToCart({
+          productId: product.productId,
+          productName: product.productName,
+          price: Number(product.price) || 0,
+          imageUrl: product.imageUrl,
+          selectedColor: "default",
+          selectedSize: "default",
+          quantity: 1,
+        });
         toast.success(
           <div>
-            <p className="font-semibold">Added To Cart</p>
+            <p className="font-semibold text-sm">Added To Cart</p>
             <p className="text-sm text-gray-400">
-              {product.name} is in your cart.
+              {product.productName} is in your cart.
             </p>
           </div>,
           {

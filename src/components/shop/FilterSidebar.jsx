@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const QUICK_OPTIONS = [
   { label: "Under $50", value: 50 },
@@ -9,32 +9,23 @@ const QUICK_OPTIONS = [
   { label: "All prices", value: 300 },
 ];
 
-export default function FilterSidebar() {
-  const [price, setPrice] = useState(300);
+export default function FilterSidebar({
+  price,
+  setPrice,
+  checkedCats,
+  setCheckedCats,
+}) {
   const [activeQuick, setActiveQuick] = useState(null);
-  const [checkedCats, setCheckedCats] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        setLoading(true);
-        setError(null);
-
         const res = await fetch("/api/categories");
-
-        if (!res.ok) throw new Error("Failed");
-
         const data = await res.json();
-
         setCategories(data.payload || []);
-      } catch (err) {
-        console.error(err);
-        setError("Cannot load categories");
-      } finally {
-        setLoading(false);
+      } catch {
+        setCategories([]);
       }
     };
 
@@ -64,29 +55,22 @@ export default function FilterSidebar() {
   };
 
   return (
-    <div className="w-[260px] rounded-2xl border border-gray-200 p-5 bg-white shadow-sm font-sans">
+    <div className="w-[260px] rounded-2xl border border-gray-200 p-5 bg-white shadow-sm">
+      {/* HEADER */}
       <div className="flex justify-between items-center mb-5">
-        <h3 className="text-[15px] font-semibold text-gray-900">Filters</h3>
+        <h3 className="text-sm font-semibold">Filters</h3>
         <button
           onClick={reset}
-          className="text-[13px] text-gray-700 border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50 transition"
+          className="text-xs border px-3 py-1 rounded-full"
         >
-          Reset filters
+          Reset
         </button>
       </div>
 
+      {/* PRICE */}
       <div className="mb-5">
-        <p className="text-[10px] font-semibold tracking-widest text-gray-400 uppercase mb-2">
-          Price Range
-        </p>
-        <p className="text-[15px] font-medium text-gray-900 mb-2">
-          $0 – ${price}
-          {price >= 300 && (
-            <span className="text-gray-400 font-normal text-sm">
-              (no limit)
-            </span>
-          )}
-        </p>
+        <p className="text-xs text-gray-400 mb-1">Price Range</p>
+        <p className="text-sm font-medium mb-2">$0 – ${price}</p>
 
         <input
           type="range"
@@ -94,29 +78,21 @@ export default function FilterSidebar() {
           max="300"
           value={price}
           onChange={(e) => handleSlider(e.target.value)}
-          className="w-full accent-gray-900 h-[3px]"
+          className="w-full"
         />
-
-        <div className="flex justify-between text-[11px] text-gray-400 mt-1">
-          <span>$0</span>
-          <span>$300</span>
-        </div>
       </div>
 
+      {/* QUICK */}
       <div className="mb-5">
-        <p className="text-[10px] font-semibold tracking-widest text-gray-400 uppercase mb-2">
-          Quick Select
-        </p>
+        <p className="text-xs text-gray-400 mb-2">Quick Select</p>
 
         <div className="grid grid-cols-2 gap-2">
           {QUICK_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => handleQuick(opt.value)}
-              className={`text-[12.5px] border rounded-xl py-2 px-2 transition ${
-                activeQuick === opt.value
-                  ? "bg-gray-900 text-white border-gray-900"
-                  : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
+              className={`text-xs border rounded-xl py-2 ${
+                activeQuick === opt.value ? "bg-black text-white" : "bg-white"
               }`}
             >
               {opt.label}
@@ -125,54 +101,24 @@ export default function FilterSidebar() {
         </div>
       </div>
 
+      {/* CATEGORY */}
       <div>
-        <p className="text-[10px] font-semibold tracking-widest text-gray-400 uppercase mb-1">
-          Categories
-        </p>
+        <p className="text-xs text-gray-400 mb-2">Categories</p>
 
-        {loading && (
-          <p className="text-[13px] text-gray-400 py-2">
-            Loading categories...
-          </p>
-        )}
-
-        {error && <p className="text-[13px] text-red-400 py-2">{error}</p>}
-
-        {!loading &&
-          !error &&
-          categories.map((cat) => (
-            <div
-              key={cat.categoryId}
-              className="flex items-center justify-between py-2 border-b border-gray-100 last:border-none"
-            >
-              <div
-                className="flex items-center gap-2 cursor-pointer"
-                onClick={() => toggleCat(cat.categoryId)}
-              >
-                <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center ${
-                    checkedCats.includes(cat.categoryId)
-                      ? "bg-gray-900 border-gray-900"
-                      : "border-gray-300"
-                  }`}
-                >
-                  {checkedCats.includes(cat.categoryId) && (
-                    <div className="w-2 h-2 bg-white rounded-sm" />
-                  )}
-                </div>
-
-                <span className="text-[13.5px] text-gray-800 capitalize">
-                  {cat.name}
-                </span>
-              </div>
-            </div>
-          ))}
-
-        {!loading && !error && (
-          <p className="text-[11px] text-gray-400 mt-2">
-            Select none to include all categories.
-          </p>
-        )}
+        {categories.map((cat) => (
+          <div
+            key={cat.categoryId}
+            onClick={() => toggleCat(cat.categoryId)}
+            className="flex items-center gap-2 cursor-pointer py-1"
+          >
+            <input
+              type="checkbox"
+              checked={checkedCats.includes(cat.categoryId)}
+              readOnly
+            />
+            <span className="text-sm capitalize">{cat.name}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

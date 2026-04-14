@@ -3,14 +3,14 @@ import { v4 as uuidv4 } from "uuid";
 import { products } from "@/data/mockData";
 
 export const useProductStore = create((set) => ({
-    // products: [
-    //   {
-    //     productId: uuidv4(),
-    //     productName: "Tea-Trica BHA Foam",
-    //     price: 100,
-    //     imageUrl: "https://via.placeholder.com/300",
-    //   },
-    // ],
+  // products: [
+  //   {
+  //     productId: uuidv4(),
+  //     productName: "Tea-Trica BHA Foam",
+  //     price: 100,
+  //     imageUrl: "https://via.placeholder.com/300",
+  //   },
+  // ],
   products: [],
 
   addProduct: (product) =>
