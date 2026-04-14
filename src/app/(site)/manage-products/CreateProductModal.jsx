@@ -38,8 +38,11 @@ export default function CreateProductModal({ open, setOpen }) {
   };
 
   const handleSubmit = async () => {
-    console.log("SESSION:", session);
-    console.log("TOKEN:", session?.user?.token);
+    if (!session?.user?.token) {
+      toast.error("Unauthorized");
+      return;
+    }
+
     if (!form.productName || !form.price || !form.category) {
       toast.error("Please fill all required fields");
       return;
@@ -50,14 +53,14 @@ export default function CreateProductModal({ open, setOpen }) {
       price: Number(form.price),
       imageUrl: form.imageUrl || "",
       description: form.description || "",
-      colors: form.colors.length > 0 ? form.colors : [],
-      sizes: form.sizes.length > 0 ? form.sizes : [],
+      colors: form.colors.length ? form.colors : [],
+      sizes: form.sizes.length ? form.sizes : [],
       categoryId: form.category,
     };
 
-    console.log("PAYLOAD:", payload);
+    console.log("CREATE PAYLOAD:", payload);
 
-    const res = await createProductService(payload, session?.user?.token);
+    const res = await createProductService(payload, session.user.token);
 
     if (!res) {
       toast.error("Create failed");
@@ -67,6 +70,7 @@ export default function CreateProductModal({ open, setOpen }) {
     toast.success("Product created");
 
     setOpen(false);
+
     window.location.reload();
   };
 
@@ -97,11 +101,24 @@ export default function CreateProductModal({ open, setOpen }) {
             onChange={(e) => setForm({ ...form, price: e.target.value })}
           />
 
-          <input
-            placeholder="Category"
-            className="border p-2 rounded col-span-1"
+          <select
+            className="border p-2 rounded"
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-          />
+          >
+            <option value="">Select category</option>
+            <option value="344992e4-5112-4f43-9b33-ef7e131b0f79">
+              facewash
+            </option>
+            <option value="5d2f6fd4-f1d7-4e33-9ae4-8e1f0610404a">
+              haircare
+            </option>
+            <option value="8423f40e-7d58-460c-bdf7-314bb3117cf1">
+              bodywash
+            </option>
+            <option value="608b5965-0c99-409e-bbf0-bf870316c094">
+              deodorant
+            </option>
+          </select>
 
           <input
             placeholder="Image URL"

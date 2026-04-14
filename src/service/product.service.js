@@ -42,7 +42,6 @@ export async function createProductService(product, token) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "*/*",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(product),
@@ -51,7 +50,7 @@ export async function createProductService(product, token) {
     const data = await res.json();
 
     console.log("CREATE STATUS:", res.status);
-    console.log("CREATE DATA:", data);
+    console.log("CREATE RESPONSE:", data);
 
     if (!res.ok) {
       throw new Error(data?.message || "Create failed");
@@ -59,7 +58,7 @@ export async function createProductService(product, token) {
 
     return data;
   } catch (error) {
-    console.log("Create product error:", error);
+    console.log("Create error:", error);
     return null;
   }
 }
@@ -74,7 +73,7 @@ export async function deleteProductService(id, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
 
     if (!res.ok) {
